@@ -1,104 +1,72 @@
 // ================================
-// SCRIPT.JS — Filter, Dark Mode, Heart Button
+// SCRIPT.JS — Bộ lọc, Dark mode, thả tim, thêm giỏ, tìm kiếm, đăng ký nhận ưu đãi
 // ================================
 
-// =================================
-// 1. PRODUCT FILTER — Mở/đóng panel
-// =================================
-// Filter load bằng fetch() (async) trong components.js
-// → components.js gọi initFilter() SAU KHI load filter xong
-
+// ---------- Bộ lọc sản phẩm (panel trượt) ----------
 function initFilter() {
-    var filterBtn = document.getElementById("filterBtn");       // Nút ☰
-    var filterPanel = document.getElementById("filterPanel");   // Panel chính
-    var submenuPanel = document.getElementById("submenuPanel"); // Panel con
-    var submenuTitle = document.getElementById("submenuTitle"); // Tiêu đề panel con
-    var submenuOptions = document.getElementById("submenuOptions"); // Vùng checkbox
+    var filterBtn = document.getElementById("filterBtn");
+    var filterPanel = document.getElementById("filterPanel");
+    if (!filterBtn || !filterPanel || filterBtn.dataset.ready) return;
+    filterBtn.dataset.ready = "1";
 
-    if (!filterBtn || !filterPanel) return; // Trang không có filter → bỏ qua
+    var submenuPanel = document.getElementById("submenuPanel");
+    var submenuTitle = document.getElementById("submenuTitle");
+    var submenuOptions = document.getElementById("submenuOptions");
+    var clearBtn = document.getElementById("clearFilter");
+    var currentGroup = null;
 
-    // Click nút ☰ → toggle hiện/ẩn panel chính
     filterBtn.addEventListener("click", function () {
         filterPanel.classList.toggle("active");
     });
 
-    // Hàm tạo panel 2 với tiêu đề + danh sách checkbox
-    function showSubmenu(title, options) {
-        // Nếu panel đang mở + click lại đúng mục → đóng lại
-        if (submenuPanel.classList.contains("active") && submenuTitle.textContent === title) {
-            submenuPanel.classList.remove("active");
-            return;
-        }
+    function renderSubmenu(group) {
+        var config = KF.FILTER_GROUPS[group];
+        if (!config) return;
 
-        submenuTitle.textContent = title;          // Đổi tiêu đề
-        submenuOptions.innerHTML = "";             // Xóa checkbox cũ
-
-        // Tạo checkbox mới cho từng tùy chọn
-        options.forEach(function (option) {
-            submenuOptions.innerHTML += `
-                <label class="filter-option">
-                    <input type="checkbox">
-                    <span>${option}</span>
-                </label>
-            `;
-        });
-
-        submenuPanel.classList.add("active");       // Hiện panel 2 (CSS animation)
+        submenuTitle.textContent = config.title;
+        submenuOptions.innerHTML = config.options.map(function (option) {
+            var checked = KF.filters[group].indexOf(option.value) !== -1 ? " checked" : "";
+            return '<label class="filter-option"><input type="checkbox" value="' + KF.escapeHtml(option.value) + '"' + checked + '><span>' + KF.escapeHtml(option.label) + "</span></label>";
+        }).join("");
+        submenuPanel.classList.add("active");
     }
 
-    // Gắn event cho 6 mục filter
-    var filterItems = [
-        { id: "brandBtn",   title: "Thương hiệu", options: ["Nike", "Adidas", "Puma", "Mizuno"] },
-        { id: "priceBtn",   title: "Giá",         options: ["Dưới 1 triệu", "1 - 2 triệu", "2 - 3 triệu", "Trên 3 triệu"] },
-        { id: "sizeBtn",    title: "Size",         options: ["Size 39", "Size 40", "Size 41", "Size 42"] },
-        { id: "fieldBtn",   title: "Loại sân",    options: ["Sân tự nhiên", "Sân nhân tạo", "Sân trong nhà", "Futsal"] },
-        { id: "positionBtn", title: "Vị trí",     options: ["Tiền đạo", "Tiền vệ", "Hậu vệ", "Thủ môn"] },
-        { id: "styleBtn",   title: "Phong cách",  options: ["Tốc độ", "Kiểm soát", "Sức mạnh", "Kỹ thuật"] }
-    ];
-
-    filterItems.forEach(function (item) {
-        var btn = document.getElementById(item.id);
-        if (btn) {
-            btn.addEventListener("click", function () {
-                showSubmenu(item.title, item.options);
-            });
+    function showSubmenu(group) {
+        if (currentGroup === group && submenuPanel.classList.contains("active")) {
+            submenuPanel.classList.remove("active");
+            currentGroup = null;
+            return;
         }
-    });
-}
+        currentGroup = group;
+        renderSubmenu(group);
+    }
 
-// Gọi ngay cho trang có filter inline (nếu có)
+    Object.keys(KF.FILTER_GROUPS).forEach(function (group) {
+        var btn = document.getElementById(group + "Btn");
+        if (btn) btn.addEventListener("click", function () { showSubmenu(group); });
+    });
+
+    submenuOptions.addEventListener("change", function (event) {
+        var checkbox = event.target;
+        if (checkbox.type !== "checkbox" || !currentGroup) return;
+        KF.toggleFilter(currentGroup, checkbox.value, checkbox.checked);
+    });
+
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+        KF.clearFilters();
+        if (currentGroup) renderSubmenu(currentGroup);
+    });
+
+    document.addEventListener("kf:filterchange", KF.updateFilterCount);
+    KF.updateFilterCount();
+}
 initFilter();
 
-
-// =================================
-// 4. DARK MODE
-// =================================
-// Lưu ý: navbar load bằng fetch() (async), nên nút dark mode chưa có khi script.js chạy
-// → components.js gọi initDarkMode() SAU KHI navbar load xong
-
-// Áp dụng dark mode ngay khi load trang (tránh nhấp nháy trắng→đen)
+// ---------- Dark mode ----------
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark-mode");
 }
 
-// Hàm này được components.js gọi lại sau khi navbar load xong
-function initDarkMode() {
-    var darkModeBtn = document.getElementById("darkModeBtn");
-    if (!darkModeBtn) return;
-
-    updateDarkModeButton(darkModeBtn);    // Cập nhật icon ngay
-
-    darkModeBtn.addEventListener("click", function () {
-        document.body.classList.toggle("dark-mode");              // Bật/tắt dark mode
-
-        var isDark = document.body.classList.contains("dark-mode");
-        localStorage.setItem("theme", isDark ? "dark" : "light"); // Lưu lựa chọn
-
-        updateDarkModeButton(darkModeBtn);                        // Đổi icon
-    });
-}
-
-// Đổi icon: dark → ☀️ Light, light → 🌙 Dark
 function updateDarkModeButton(btn) {
     if (!btn) return;
     var isDark = document.body.classList.contains("dark-mode");
@@ -107,26 +75,117 @@ function updateDarkModeButton(btn) {
         : '<i class="fa-solid fa-moon"></i><span>Dark</span>';
 }
 
-// Gọi ngay cho trang có navbar inline (cart.html, lg-su.html)
+function initDarkMode() {
+    var btn = document.getElementById("darkModeBtn");
+    if (!btn || btn.dataset.ready) return;
+    btn.dataset.ready = "1";
+
+    updateDarkModeButton(btn);
+    btn.addEventListener("click", function () {
+        document.body.classList.toggle("dark-mode");
+        var isDark = document.body.classList.contains("dark-mode");
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+        updateDarkModeButton(btn);
+    });
+}
 initDarkMode();
 
+// ---------- Nút thả tim ----------
+function setHeartLiked(heartBtn, liked) {
+    heartBtn.classList.toggle("liked", liked);
+    var icon = heartBtn.querySelector("i");
+    if (!icon) return;
+    icon.classList.toggle("fa-regular", !liked);
+    icon.classList.toggle("fa-solid", liked);
+}
 
-// =================================
-// 5. NÚT TIM YÊU THÍCH (HEART)
-// =================================
-// Click → toggle class "liked" (CSS: đỏ + nền hồng)
-//         toggle icon Font Awesome: fa-regular (rỗng) ↔ fa-solid (đặc)
+function initHearts() {
+    document.querySelectorAll(".kf-product-heart:not(.heart-ready)").forEach(function (heartBtn) {
+        heartBtn.classList.add("heart-ready");
+        var productId = heartBtn.dataset.productId;
+        if (!productId) return;
 
-const heartButtons = document.querySelectorAll(".kf-product-heart");
+        if (typeof isWished === "function") setHeartLiked(heartBtn, isWished(productId));
 
-heartButtons.forEach(function (heartBtn) {
-    heartBtn.addEventListener("click", function () {
-        heartBtn.classList.toggle("liked");                       // Bật/tắt class liked
-
-        const icon = heartBtn.querySelector("i");
-        if (icon) {
-            icon.classList.toggle("fa-regular");                  // Tim rỗng
-            icon.classList.toggle("fa-solid");                    // Tim đặc
-        }
+        heartBtn.addEventListener("click", function () {
+            if (typeof toggleWishlist !== "function") return;
+            var liked = toggleWishlist(productId);
+            setHeartLiked(heartBtn, liked);
+            KF.showToast(liked ? "Đã thêm vào yêu thích!" : "Đã bỏ khỏi yêu thích.", "success");
+        });
     });
+}
+initHearts();
+
+// ---------- Nút "Thêm vào giỏ" trên thẻ sản phẩm (mọi trang) ----------
+async function addProductToCart(productId) {
+    try {
+        const product = await KF.getProductById(productId);
+        if (!product) {
+            KF.showToast("Không tìm thấy sản phẩm.", "error");
+            return;
+        }
+        KF.addToCart(product, (product.sizes && product.sizes[0]) || "Free", 1);
+        KF.showToast('Đã thêm "' + product.name + '" vào giỏ hàng!', "success");
+    } catch (error) {
+        KF.showToast("Không tải được dữ liệu sản phẩm.", "error");
+    }
+}
+
+document.addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-add-cart]");
+    if (!btn) return;
+    event.preventDefault();
+    addProductToCart(btn.dataset.addCart);
 });
+
+// ---------- Tìm kiếm trên navbar ----------
+document.addEventListener("submit", function (event) {
+    if (event.target.id !== "searchForm") return;
+    event.preventDefault();
+
+    var input = document.getElementById("searchInput");
+    var keyword = input ? input.value.trim() : "";
+    if (!keyword) {
+        if (input) input.focus();
+        return;
+    }
+    window.location.href = "./search.html?q=" + encodeURIComponent(keyword);
+});
+
+// ---------- Form đăng ký nhận ưu đãi (trang chủ) ----------
+function initNewsletter() {
+    var form = document.getElementById("newsletterForm");
+    if (!form) return;
+
+    var input = document.getElementById("newsletterEmail");
+    var msg = document.getElementById("newsletterMsg");
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var email = input.value.trim().toLowerCase();
+
+        if (!KF.isValidEmail(email)) {
+            msg.textContent = "Email không hợp lệ (ví dụ: ten@gmail.com).";
+            msg.className = "newsletter-msg error";
+            input.focus();
+            return;
+        }
+
+        var list = KF.read(KF.KEYS.subscribers, []);
+        if (!Array.isArray(list)) list = [];
+
+        if (list.indexOf(email) !== -1) {
+            msg.textContent = "Email này đã đăng ký nhận ưu đãi.";
+            msg.className = "newsletter-msg error";
+            return;
+        }
+
+        list.push(email);
+        KF.write(KF.KEYS.subscribers, list);
+        msg.textContent = "Đăng ký thành công! Ưu đãi sẽ được gửi tới " + email + ".";
+        msg.className = "newsletter-msg success";
+        form.reset();
+    });
+}
+initNewsletter();

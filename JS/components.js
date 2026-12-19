@@ -1,116 +1,83 @@
-// ================================
-// COMPONENTS.JS — Tự load Navbar, Filter, Footer
-// ================================
-// Mỗi trang HTML có placeholder rỗng:
-//   <div id="site-navbar"></div>
-//   <div id="site-filter"></div>
-//   <div id="site-footer"></div>
-// File này dùng fetch() để tải nội dung từ components/ vào placeholder.
-
+// Nạp navbar, filter, footer dùng chung từ thư mục components/
 (function () {
+    // Trang ở thư mục con (vd: news/) cần tiền tố "../"
+    var depth = window.location.pathname.split("/").length - 2;
+    var prefix = depth > 0 ? "../".repeat(depth) : "";
 
-    // =================================
-    // 1. TÍNH PREFIX (đường dẫn tương đối)
-    // =================================
-    // Trang root: prefix = ""
-    // Trang con (news/): prefix = "../"
-
-    var path = window.location.pathname;                            // VD: "/news/home.html"
-    var depth = (path.match(/\//g) || []).length - 1;              // Đếm số "/"
-    var prefix = "";
-
-    if (depth > 1) {
-        prefix = "../".repeat(depth - 1);                          // depth=1 → "../"
-    }
-
-
-    // =================================
-    // 2. LOAD NAVBAR
-    // =================================
-
-    var navbarEl = document.getElementById("site-navbar");          // Tìm placeholder
-
-    if (navbarEl) {                                                // Nếu trang có placeholder
-        fetch(prefix + "components/navbar.html")                   // Tải file navbar
-            .then(function (res) { return res.text(); })           // Response → chuỗi HTML
+    function load(id, file, callback) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        fetch(prefix + "components/" + file)
+            .then(function (res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.text();
+            })
             .then(function (html) {
-                navbarEl.innerHTML = html;                          // Chèn HTML vào placeholder
-                highlightActivePage();                              // Đánh dấu trang đang active
-                if (typeof initDarkMode === "function") {
-                    initDarkMode();                                 // Gọi dark mode (từ script.js)
-                }
+                el.innerHTML = html;
+                if (callback) callback();
             })
             .catch(function (err) {
-                console.error("Không load được navbar:", err);     // Báo lỗi nếu fetch fail
+                console.error("Không load được " + file + ":", err);
             });
     }
 
-
-    // =================================
-    // 3. LOAD FILTER
-    // =================================
-    // Sau khi filter load xong → gọi initFilter() từ script.js
-    // vì filter load async nên event listeners cần gắn lại
-
-    var filterEl = document.getElementById("site-filter");
-
-    if (filterEl) {
-        fetch(prefix + "components/filter.html")
-            .then(function (res) { return res.text(); })
-            .then(function (html) {
-                filterEl.innerHTML = html;                          // Chèn filter vào placeholder
-                if (typeof initFilter === "function") {
-                    initFilter();                                   // Gọi filter (từ script.js)
-                }
-            })
-            .catch(function (err) {
-                console.error("Không load được filter:", err);
-            });
+    function currentPage() {
+        var parts = window.location.pathname.split("/");
+        return parts[parts.length - 1] || "index.html";
     }
 
-
-    // =================================
-    // 4. LOAD FOOTER
-    // =================================
-
-    var footerEl = document.getElementById("site-footer");
-
-    if (footerEl) {
-        fetch(prefix + "components/footer.html")
-            .then(function (res) { return res.text(); })
-            .then(function (html) {
-                footerEl.innerHTML = html;                          // Chèn footer vào placeholder
-            })
-            .catch(function (err) {
-                console.error("Không load được footer:", err);
-            });
-    }
-
-
-    // =================================
-    // 5. ĐÁNH DẤU TRANG ACTIVE
-    // =================================
-    // Đọc URL hiện tại → so sánh với data-page trên mỗi link navbar
-    // Nếu trùng → thêm class "active" (CSS sẽ highlight)
-
+    // Đánh dấu link menu trùng với trang đang mở
     function highlightActivePage() {
+        var page = currentPage();
+        document.querySelectorAll("#site-navbar [data-page]").forEach(function (link) {
+            if (link.getAttribute("data-page") + ".html" === page) link.classList.add("active");
+        });
+    }
 
-        var page = path.split("/").pop() || "index.html";          // Lấy tên file từ URL
+    // Hiện số lượng sản phẩm trong giỏ trên nút giỏ hàng
+    function updateCartCount() {
+        var el = document.getElementById("cartCount");
+        if (!el) return;
+        var count = KF.cartCount();
+        el.textContent = count;
+        el.hidden = count === 0;
+    }
 
-        if (!page || page === "/") {
-            page = "index.html";                                   // Mặc định = trang chủ
+    // Khu vực tài khoản trên navbar: đăng nhập/đăng ký hoặc tên + đăng xuất
+    function renderAuthArea() {
+        var area = document.getElementById("authArea");
+        if (!area) return;
+
+        var user = KF.getCurrentUser();
+        if (user) {
+            area.innerHTML =
+                '<span class="navbar-user">Xin chào, ' + KF.escapeHtml(user.name) + "</span>" +
+                '<button type="button" class="btn btn-login" id="logoutBtn">Đăng xuất</button>';
+            area.querySelector("#logoutBtn").addEventListener("click", function () {
+                KF.logout();
+                KF.showToast("Đã đăng xuất.", "success");
+                renderAuthArea();
+                setTimeout(function () { window.location.reload(); }, 700);
+            });
+            return;
         }
 
-        var links = document.querySelectorAll("#site-navbar [data-page]"); // Tất cả link có data-page
-
-        links.forEach(function (link) {
-            var linkPage = link.getAttribute("data-page") + ".html";      // VD: "nike" → "nike.html"
-
-            if (linkPage === page) {
-                link.classList.add("active");                      // Thêm class active
-            }
-        });
-
+        var here = currentPage() + window.location.search;
+        area.innerHTML =
+            '<a href="' + prefix + "lg-su.html?redirect=" + encodeURIComponent(here) + '" class="btn btn-login">Đăng nhập</a>' +
+            '<a href="' + prefix + 'lg-su.html" class="btn btn-signup">Đăng ký</a>';
     }
 
+    load("site-navbar", "navbar.html?v=3", function () {
+        highlightActivePage();
+        renderAuthArea();
+        if (typeof initDarkMode === "function") initDarkMode();
+    });
+    load("site-filter", "filter.html?v=2", function () {
+        if (typeof initFilter === "function") initFilter();
+    });
+    load("site-footer", "footer.html?v=3", function () {
+        updateCartCount();
+        document.addEventListener("kf:cart", updateCartCount);
+    });
 })();

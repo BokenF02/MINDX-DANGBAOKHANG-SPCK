@@ -1,240 +1,85 @@
-/* =========================================================
-   TRANG CHI TIẾT SẢN PHẨM (product-detail.html)
-
-   File này style cho:
-   - .product-name  : Tên sản phẩm
-   - .brand         : Thương hiệu
-   - .price         : Giá tiền (màu đỏ)
-   - .short-desc    : Mô tả ngắn
-   - .specs         : Thông số kỹ thuật
-   - .btn-action    : Nút "Thêm giỏ" / "Mua ngay"
-   - .product-img   : Ảnh sản phẩm (responsive)
-
-   Lưu ý: File này có navbar/footer style trùng với
-   style.css. Chỉ dùng cho product-detail.html.
-========================================================= */
-
+/* TRANG CHI TIẾT SẢN PHẨM (product-detail.html) File này style cho: - .product-name : Tên sản phẩm - .brand : Thương hiệu - .price : Giá tiền (màu đỏ) - .short-desc : Mô tả ngắn - .specs : Thông số kỹ thuật - .btn-action : Nút "Thêm giỏ" / "Mua ngay" - .product-img : Ảnh sản phẩm (responsive) Lưu ý: File này có navbar/footer style trùng với style.css. Chỉ dùng cho product-detail.html. */
 /* GLOBAL */
-* {
-    box-sizing: border-box;
-    padding: 0 auto;
-    margin: 0 auto;
-}
-
-body {
-    font-family: 'Be Vietnam Pro', sans-serif;
-    font-weight: 400;
-    color: #FAFFCA;
-    background-color: #ffff;
-}
-
-/* ======== NAVBAR (trùng với style.css - cần gộp) ======== */
-.navbar-nav {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
-    width: 100%;
-}
-
-.navbar-nav .nav-link {
-    font-weight: 600;
-    font-size: 16px;
-    padding: 8px 0;
-    transition: 0.3s;
-}
-
-.navbar-nav .nav-link:hover {
-    color: #84AE92;
-    padding-left: 0;
-}
-
-.navbar {
-    padding: 0;
-}
-
-.collapse {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.logo img {
-    width: 155px;
-    margin-left: 0;
-}
-
+* { box-sizing: border-box; padding: 0 auto; margin: 0 auto; }
+body { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 400; color: #FAFFCA; background-color: #ffff; }
+/* NAVBAR (trùng với style.css - cần gộp) */
+.navbar-nav { display: flex; justify-content: center; gap: 40px; width: 100%; }
+.navbar-nav .nav-link { font-weight: 600; font-size: 16px; padding: 8px 0; transition: 0.3s; }
+.navbar-nav .nav-link:hover { color: #84AE92; padding-left: 0; }
+.navbar { padding: 0; }
+.collapse { display: flex; flex-direction: column; align-items: center; }
+.logo img { width: 155px; margin-left: 0; }
 /* Nút Login/Signup */
-.btn-login {
-    border: 2px solid #84AE92;
-    color: #5A827E;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.btn-signup {
-    background-color: #FAFFCA;
-    color: #5A827E;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
+.btn-login { border: 2px solid #84AE92; color: #5A827E; border-radius: 6px; font-weight: 600; }
+.btn-signup { background-color: #FAFFCA; color: #5A827E; border-radius: 6px; font-weight: 600; }
 /* Dark mode button */
-.dark-mode-btn {
-    border: 1px solid #84AE92;
-    border-radius: 6px;
-    padding: 5px 12px;
-    background: transparent;
-    color: #5A827E;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-/* ======== PRODUCT DETAIL ======== */
-
+.dark-mode-btn { border: 1px solid #84AE92; border-radius: 6px; padding: 5px 12px; background: transparent; color: #5A827E; font-weight: 600; cursor: pointer; }
+/* PRODUCT DETAIL */
 /* Tên sản phẩm: chữ to, màu xanh đậm */
-.product-name {
-    font-size: 1.8rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-    color: #5A827E;
-}
-
+.product-name { font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; color: #5A827E; }
 /* Thương hiệu: chữ nhỏ, màu xám */
-.brand {
-    font-size: 0.9rem;
-    color: #555;
-}
-
+.brand { font-size: 0.9rem; color: #555; }
 /* Giá tiền: chữ to */
-.price {
-    font-size: 1.5rem;
-    margin: 10px 0;
-    color: #111;
-}
-
+.price { font-size: 1.5rem; margin: 10px 0; color: #111; }
 /* Số tiền: màu đỏ, đậm hơn để nổi bật */
-.price span {
-    color: #d11a2a;
-    font-weight: bold;
-}
-
+.price span { color: #d11a2a; font-weight: bold; }
 /* Mô tả ngắn sản phẩm */
-.short-desc {
-    font-size: 1rem;
-    margin-bottom: 15px;
-    color: #111;
-}
-
+.short-desc { font-size: 1rem; margin-bottom: 15px; color: #111; }
 /* Thông số kỹ thuật: mỗi mục cách nhau 6px */
-.specs li {
-    margin-bottom: 6px;
-    font-size: 0.95rem;
-    color: #111;
-}
-
+.specs li { margin-bottom: 6px; font-size: 0.95rem; color: #111; }
 /* Label "Chọn size" */
-.form-label {
-    color: #111;
-}
-
-/* =========================================================
-   NÚT HÀNH ĐỘNG ("Thêm vào giỏ" / "Mua ngay")
-
-   Màu xanh lá #84AE92, hover → xanh đậm + nhảy lên 2px
-   shadow tạo cảm giác nổi 3D
-========================================================= */
-.btn-action {
-    background-color: #84AE92;
-    color: #fff;
-    border: none;
-    padding: 10px 25px;
-    margin-right: 10px;
-    border-radius: 6px;
-    font-weight: 600;
-    transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.btn-action:hover {
-    background-color: #5A827E;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-}
-
+.form-label { color: #111; }
+/* NÚT HÀNH ĐỘNG ("Thêm vào giỏ" / "Mua ngay") Màu xanh lá #84AE92, hover → xanh đậm + nhảy lên 2px shadow tạo cảm giác nổi 3D */
+.btn-action { background-color: #84AE92; color: #fff; border: none; padding: 10px 25px; margin-right: 10px; border-radius: 6px; font-weight: 600; transition: background 0.3s, transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.btn-action:hover { background-color: #5A827E; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15); }
+/* Nút yêu thích trên trang chi tiết */
+.btn-wishlist { background-color: #fff; color: #e2556f; border: 2px solid #e2556f; padding: 8px 22px; border-radius: 6px; font-weight: 600; transition: background 0.3s, color 0.3s, transform 0.2s; }
+.btn-wishlist:hover, .btn-wishlist.liked { background-color: #e2556f; color: #fff; transform: translateY(-2px); }
+body.dark-mode .btn-wishlist { background-color: transparent; }
+body.dark-mode .btn-wishlist:hover, body.dark-mode .btn-wishlist.liked { background-color: #e2556f; }
 /* Ghi chú đặc biệt (quote từ Nike) */
-.note {
-    font-size: 0.9rem;
-    color: #555;
-}
-
-/* =========================================================
-   ẢNH SẢN PHẨM CHI TIẾT
-
-   max-width: 450px → không quá lớn trên màn hình rộng
-   object-fit: contain → giữ tỷ lệ, không cắt ảnh
-   margin: 0 auto → căn giữa
-========================================================= */
-.product-img {
-    width: 100%;
-    max-width: 450px;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-}
-
-/* ======== FOOTER (trùng với style.css - cần gộp) ======== */
-footer {
-    background: #111;
-    color: #ddd;
-    font-size: 15px;
-}
-
-footer h5 {
-    font-size: 17px;
-    font-weight: 700;
-    margin-bottom: 15px;
-    color: #ccc;
-}
-
-footer p,
-footer a {
-    color: #ccc;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-/* =========================================================
-   DARK MODE — Đảo màu chữ khi bật dark mode
-========================================================= */
-body.dark-mode .product-name {
-    color: #84AE92;
-}
-
-body.dark-mode .brand {
-    color: #ccc;
-}
-
-body.dark-mode .price {
-    color: #eee;
-}
-
-body.dark-mode .price span {
-    color: #ff6b6b;
-}
-
-body.dark-mode .short-desc {
-    color: #ddd;
-}
-
-body.dark-mode .specs li {
-    color: #ddd;
-}
-
-body.dark-mode .form-label {
-    color: #eee;
-}
-
-body.dark-mode .note {
-    color: #aaa;
-}
+.note { font-size: 0.9rem; color: #555; }
+/* ẢNH SẢN PHẨM CHI TIẾT max-width: 450px → không quá lớn trên màn hình rộng object-fit: contain → giữ tỷ lệ, không cắt ảnh margin: 0 auto → căn giữa */
+.product-img { width: 100%; max-width: 450px; height: auto; object-fit: contain; display: block; margin: 0 auto; }
+/* FOOTER (trùng với style.css - cần gộp) */
+footer { background: #111; color: #ddd; font-size: 15px; }
+footer h5 { font-size: 17px; font-weight: 700; margin-bottom: 15px; color: #ccc; }
+footer p, footer a { color: #ccc; text-decoration: none; transition: color 0.3s ease; }
+/* DARK MODE — Đảo màu chữ khi bật dark mode */
+body.dark-mode .product-name { color: #84AE92; }
+body.dark-mode .brand { color: #ccc; }
+body.dark-mode .price { color: #eee; }
+body.dark-mode .price span { color: #ff6b6b; }
+body.dark-mode .short-desc { color: #ddd; }
+body.dark-mode .specs li { color: #ddd; }
+body.dark-mode .form-label { color: #eee; }
+body.dark-mode .note { color: #aaa; }
+/* NHẮC ĐĂNG NHẬP + TOAST (nhiệm vụ 11.4) */
+.login-note { margin-top: 12px; font-size: 0.85rem; color: #b8860b; }
+/* KHỐI ĐÁNH GIÁ SẢN PHẨM (nhiệm vụ 11.5) */
+.review-title { font-size: 1.4rem; font-weight: 700; color: #5A827E; margin-bottom: 12px; }
+.review-title small { font-size: 0.9rem; font-weight: 500; color: #777; }
+.review-login-hint { font-size: 0.9rem; color: #555; }
+.review-form { padding: 16px; border: 1px solid #e3e3e3; border-radius: 8px; background-color: #f8faf9; margin-bottom: 20px; }
+.review-list { display: flex; flex-direction: column; gap: 12px; }
+.review-item { padding: 12px 16px; border: 1px solid #e3e3e3; border-radius: 8px; background-color: #fff; }
+.review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.review-head strong { font-size: 0.95rem; color: #111; }
+.review-stars { color: #f5a623; font-size: 0.9rem; letter-spacing: 1px; }
+.review-content { margin-bottom: 6px; font-size: 0.95rem; color: #333; word-break: break-word; }
+.review-date { color: #888; }
+.review-empty { color: #777; font-size: 0.9rem; }
+/* DARK MODE — ĐÁNH GIÁ */
+body.dark-mode .review-title { color: #84AE92; }
+body.dark-mode .review-title small, body.dark-mode .review-login-hint, body.dark-mode .review-empty, body.dark-mode .review-date { color: #aaa; }
+body.dark-mode .review-form { background-color: #1e1e1e; border-color: #333; color: #eee; }
+body.dark-mode .review-item { background-color: #1e1e1e; border-color: #333; }
+body.dark-mode .review-head strong, body.dark-mode .review-content { color: #ddd; }
+/* DARK MODE — Ô NHẬP LIỆU (select size + form đánh giá) Bootstrap mặc định để nền trắng, chữ đen nên khi bật dark mode sẽ bị "lạc quẻ". Đặt lại nền tối, chữ sáng và đổi mũi tên select sang màu sáng để vẫn nhìn thấy. */
+body.dark-mode .form-select, body.dark-mode .form-control { background-color: #2a2a2a; border-color: #3a3a3a; color: #eee; }
+body.dark-mode .form-select:focus, body.dark-mode .form-control:focus { background-color: #2f2f2f; border-color: #84AE92; color: #fff; box-shadow: 0 0 0 0.2rem rgba(132, 174, 146, 0.25); }
+body.dark-mode .form-control::placeholder { color: #8a8a8a; }
+/* Mũi tên của select: đổi từ màu đen sang màu sáng */
+body.dark-mode .form-select { --bs-form-select-bg-img: url("data: image/svg+xml, %3csvg xmlns='http: //www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+/* Danh sách option xổ xuống (Chrome/Edge trên Windows) */
+body.dark-mode .form-select option { background-color: #2a2a2a; color: #eee; }

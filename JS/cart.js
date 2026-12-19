@@ -1,108 +1,160 @@
-/**
- * ============================================================
- *  CART.JS — Xử lý giỏ hàng: tính tiền, +/- số lượng, xóa,
- *  mã giảm giá, phí vận chuyển
- * ============================================================
- */
+// ================================
+// CART.JS — Giỏ hàng: đọc/ghi localStorage["cart"], số lượng, xóa, phí ship, mã giảm giá KHANG10
+// ================================
 
-// Đổi số ra kiểu tiền Việt: 1100000 -> "1.100.000đ"
-function formatVND(n) {
-  return n.toLocaleString("vi-VN") + "đ";
-}
-
-// Lấy lại danh sách sản phẩm hiện có (mỗi lần gọi đều kiểm tra mới)
-function getItems() {
-  return document.querySelectorAll(".cart-item");
-}
-
+const cartList = document.getElementById("cartList");
+const cartEmpty = document.getElementById("cartEmpty");
 const shippingSelect = document.getElementById("shipping");
 const giftBtn = document.getElementById("giftBtn");
 const giftInput = document.getElementById("giftcode");
 const giftMsg = document.getElementById("giftMsg");
 const discountRow = document.getElementById("discountRow");
 const discountEl = document.getElementById("discount");
+const checkoutBtn = document.getElementById("checkoutBtn");
 
-let discount = 0; // số tiền được giảm
+let discountRate = 0;
 
-// Tính lại toàn bộ: Tạm tính + Phí ship - Giảm giá = Tổng cộng
-function updateTotals() {
-  let subtotal = 0;
+function cartItemHtml(item) {
+    const key = KF.escapeHtml(item.id + "|" + item.size);
+    const subtotal = KF.formatPrice(Number(item.price) * Number(item.qty));
 
-  getItems().forEach(function (item) {
-    const price = Number(item.dataset.price);
-    const qty = Number(item.querySelector(".qty-input").value) || 1;
-    subtotal += price * qty;
-    item.querySelector(".item-subtotal").textContent = formatVND(price * qty);
-  });
-
-  const shipping = Number(shippingSelect.value);
-  const total = subtotal - discount + shipping;
-
-  document.getElementById("sumItems").textContent = getItems().length;
-  document.getElementById("itemsCount").textContent = getItems().length;
-  document.getElementById("subtotal").textContent = formatVND(subtotal);
-  document.getElementById("grandTotal").textContent = formatVND(total);
+    return `
+        <article class="cart-item" data-key="${key}">
+            <img class="cart-item-img" src="${KF.escapeHtml(item.image)}" alt="${KF.escapeHtml(item.name)}" />
+            <div class="item-info">
+                <span class="item-brand">${KF.escapeHtml(item.brand)}</span>
+                <h4 class="item-name">${KF.escapeHtml(item.name)}</h4>
+                <p class="item-meta">Size ${KF.escapeHtml(item.size)} • Đơn giá <strong>${KF.formatPrice(item.price)}</strong></p>
+            </div>
+            <div class="quantity">
+                <button type="button" class="qty-btn minus" data-action="minus" aria-label="Giảm số lượng">−</button>
+                <input type="text" class="qty-input" value="${Number(item.qty)}" aria-label="Số lượng" />
+                <button type="button" class="qty-btn plus" data-action="plus" aria-label="Tăng số lượng">+</button>
+            </div>
+            <div class="item-subtotal">${subtotal}</div>
+            <button type="button" class="remove" data-action="remove" aria-label="Xóa sản phẩm">×</button>
+        </article>`;
 }
 
-// Nút + và − để tăng / giảm số lượng
-document.querySelectorAll(".quantity").forEach(function (box) {
-  const input = box.querySelector(".qty-input");
+function updateTotals() {
+    const cart = KF.getCart();
+    const subtotal = KF.cartSubtotal();
+    const totalQty = KF.cartCount();
+    const shipping = subtotal > 0 ? Number(shippingSelect.value) || 0 : 0;
+    const discount = Math.round(subtotal * discountRate);
 
-  box.querySelector(".minus").addEventListener("click", function () {
-    const val = Number(input.value) || 1;
-    input.value = Math.max(1, val - 1); // không cho giảm dưới 1
+    document.getElementById("sumItems").textContent = totalQty;
+    document.getElementById("itemsCount").textContent = totalQty;
+    document.getElementById("subtotal").textContent = KF.formatPrice(subtotal);
+    document.getElementById("grandTotal").textContent = KF.formatPrice(Math.max(0, subtotal - discount + shipping));
+
+    if (discountRate > 0 && subtotal > 0) {
+        discountEl.textContent = "-" + KF.formatPrice(discount);
+        discountRow.style.display = "flex";
+    } else {
+        discountRow.style.display = "none";
+    }
+
+    if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
+}
+
+function renderCart() {
+    if (!cartList) return;
+
+    const cart = KF.getCart();
+    cartList.innerHTML = cart.map(cartItemHtml).join("");
+    if (cartEmpty) cartEmpty.hidden = cart.length > 0;
     updateTotals();
-  });
+}
 
-  box.querySelector(".plus").addEventListener("click", function () {
-    const val = Number(input.value) || 1;
-    input.value = val + 1;
-    updateTotals();
-  });
+function getItemFromElement(el) {
+    const article = el.closest(".cart-item");
+    if (!article) return null;
 
-  input.addEventListener("change", function () {
-    input.value = Math.max(1, Number(input.value) || 1);
-    updateTotals();
-  });
-});
+    const parts = article.dataset.key.split("|");
+    return { id: parts[0], size: parts.slice(1).join("|") };
+}
 
-// Nút × để xóa sản phẩm khỏi giỏ
-document.querySelectorAll(".remove").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    btn.closest(".cart-item").remove();
-    updateTotals();
-  });
-});
+function findCartItem(id, size) {
+    return KF.getCart().find(function (item) {
+        return String(item.id) === String(id) && String(item.size) === String(size);
+    });
+}
 
-// Đổi phí ship -> tính lại tổng
-shippingSelect.addEventListener("change", updateTotals);
+if (cartList) {
+    cartList.addEventListener("click", function (event) {
+        const btn = event.target.closest("button[data-action]");
+        if (!btn) return;
 
-// Nhập mã giảm giá: thử mã "KHANG10" để được giảm 10%
-giftBtn.addEventListener("click", function () {
-  const code = giftInput.value.trim().toUpperCase();
+        const target = getItemFromElement(btn);
+        if (!target) return;
 
-  if (code === "KHANG10") {
-    let subtotal = 0;
-    getItems().forEach(function (item) {
-      subtotal +=
-        Number(item.dataset.price) *
-        (Number(item.querySelector(".qty-input").value) || 1);
+        const action = btn.dataset.action;
+        if (action === "remove") {
+            KF.removeFromCart(target.id, target.size);
+            KF.showToast("Đã xóa sản phẩm khỏi giỏ hàng.", "success");
+            renderCart();
+            return;
+        }
+
+        const item = findCartItem(target.id, target.size);
+        if (!item) return;
+
+        const nextQty = action === "plus" ? Number(item.qty) + 1 : Math.max(1, Number(item.qty) - 1);
+        if (nextQty === Number(item.qty)) return;
+
+        KF.setCartQty(target.id, target.size, nextQty);
+        renderCart();
     });
 
-    discount = Math.round(subtotal * 0.1);
-    discountEl.textContent = "-" + formatVND(discount);
-    discountRow.style.display = "flex";
-    giftMsg.textContent = "🎉 Chúc mừng! Bạn được giảm 10%.";
-    giftMsg.style.color = "#5A827E";
-  } else {
-    discount = 0;
-    discountRow.style.display = "none";
-    giftMsg.textContent = "Mã không hợp lệ, thử KHANG10 nhé!";
-    giftMsg.style.color = "#e74c3c";
-  }
+    cartList.addEventListener("change", function (event) {
+        const input = event.target.closest(".qty-input");
+        if (!input) return;
 
-  updateTotals();
-});
+        const target = getItemFromElement(input);
+        if (!target) return;
 
-// Tính tổng lần đầu khi mở trang
-updateTotals();
+        KF.setCartQty(target.id, target.size, Math.max(1, parseInt(input.value, 10) || 1));
+        renderCart();
+    });
+}
+
+if (shippingSelect) shippingSelect.addEventListener("change", updateTotals);
+
+if (giftBtn) {
+    giftBtn.addEventListener("click", function () {
+        const code = giftInput.value.trim().toUpperCase();
+
+        if (code === "KHANG10") {
+            discountRate = 0.1;
+            giftMsg.textContent = "🎉 Chúc mừng! Bạn được giảm 10%.";
+            giftMsg.style.color = "#5A827E";
+        } else {
+            discountRate = 0;
+            giftMsg.textContent = "Mã không hợp lệ, thử KHANG10 nhé!";
+            giftMsg.style.color = "#e74c3c";
+        }
+
+        updateTotals();
+    });
+}
+
+if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", function () {
+        if (KF.getCart().length === 0) {
+            KF.showToast("Giỏ hàng đang trống.", "error");
+            return;
+        }
+
+        if (!KF.requireAuth("Vui lòng đăng nhập để thanh toán!", "cart.html")) return;
+
+        KF.clearCart();
+        discountRate = 0;
+        giftInput.value = "";
+        giftMsg.textContent = "";
+        KF.showToast("Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Khang Football.", "success");
+        renderCart();
+    });
+}
+
+renderCart();
