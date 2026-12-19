@@ -1,9 +1,14 @@
 /* RESET */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 /* MÀN HÌNH CHÍNH */
-body { min-height: 100vh; background-color: #95D5B2; display: flex; justify-content: center; align-items: center; font-family: Arial, sans-serif; }
+body { min-height: 100vh; background-color: #0a0f0d; background-image:
+    linear-gradient(rgba(34,197,94,0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,197,94,0.10) 1px, transparent 1px),
+    radial-gradient(circle at 50% 40%, rgba(34,197,94,0.18), transparent 60%);
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+  display: flex; justify-content: center; align-items: center; font-family: Arial, sans-serif; }
 /* BẢNG LUẬT CHƠI */
-.rule-box { width: 590px; background-color: #ffffff; border-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); overflow: hidden; }
+.rule-box { position: relative; z-index: 1;  width: 590px; background-color: #ffffff; border-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); overflow: hidden; }
 /* PHẦN TIÊU ĐỀ */
 .rule-header { padding: 22px 30px; border-bottom: 1px solid #eeeeee; }
 .rule-header h2 { font-size: 24px; color: #222222; }
@@ -34,3 +39,6 @@ body { min-height: 100vh; background-color: #95D5B2; display: flex; justify-cont
     .rule-content li { font-size: 15px; }
     .rule-footer { padding: 15px 20px; }
 }
+
+body::before { content: ""; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 420px; height: 420px; border-radius: 50%; border: 3px solid rgba(34,197,94,0.25); box-shadow: 0 0 60px rgba(34,197,94,0.15), inset 0 0 60px rgba(34,197,94,0.08); pointer-events: none; z-index: 0; }
+body::after { content: ""; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 200px; height: 200px; border-radius: 50%; border: 2px solid rgba(34,197,94,0.18); pointer-events: none; z-index: 0; }

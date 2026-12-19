@@ -2,63 +2,97 @@
 // SCRIPT.JS — Bộ lọc, Dark mode, thả tim, thêm giỏ, tìm kiếm, đăng ký nhận ưu đãi
 // ================================
 
-// ---------- Bộ lọc sản phẩm (panel trượt) ----------
+// ---------- Bộ lọc sản phẩm (form theo TalentMatch, chủ đề bóng đá) ----------
 function initFilter() {
-    var filterBtn = document.getElementById("filterBtn");
-    var filterPanel = document.getElementById("filterPanel");
-    if (!filterBtn || !filterPanel || filterBtn.dataset.ready) return;
-    filterBtn.dataset.ready = "1";
+    var filterCard = document.getElementById("filterCard");
+    if (!filterCard || filterCard.dataset.ready) return;
+    filterCard.dataset.ready = "1";
+    // Đảm bảo khối lọc luôn thon gọn, không rộng full màn hình
+    filterCard.style.width = "260px";
+    filterCard.style.maxWidth = "260px";
+    if (filterCard.parentElement) {
+        filterCard.parentElement.style.width = "260px";
+        filterCard.parentElement.style.maxWidth = "260px";
+        filterCard.parentElement.style.margin = "0";
+    }
 
-    var submenuPanel = document.getElementById("submenuPanel");
-    var submenuTitle = document.getElementById("submenuTitle");
-    var submenuOptions = document.getElementById("submenuOptions");
+    var sectionsEl = document.getElementById("filterSections");
     var clearBtn = document.getElementById("clearFilter");
-    var currentGroup = null;
+    var priceMin = document.getElementById("priceMin");
+    var priceMax = document.getElementById("priceMax");
+    var sliderMin = document.getElementById("priceSliderMin");
+    var sliderMax = document.getElementById("priceSliderMax");
+    var MAXP = 7000000;
 
-    filterBtn.addEventListener("click", function () {
-        filterPanel.classList.toggle("active");
-    });
-
-    function renderSubmenu(group) {
-        var config = KF.FILTER_GROUPS[group];
-        if (!config) return;
-
-        submenuTitle.textContent = config.title;
-        submenuOptions.innerHTML = config.options.map(function (option) {
-            var checked = KF.filters[group].indexOf(option.value) !== -1 ? " checked" : "";
-            return '<label class="filter-option"><input type="checkbox" value="' + KF.escapeHtml(option.value) + '"' + checked + '><span>' + KF.escapeHtml(option.label) + "</span></label>";
-        }).join("");
-        submenuPanel.classList.add("active");
+    function renderSections() {
+        if (!sectionsEl) return;
+        var html = "";
+        Object.keys(KF.FILTER_GROUPS).forEach(function (group) {
+            var config = KF.FILTER_GROUPS[group];
+            html += '<div class="filter-section">';
+            html += '<h4 class="filter-section-title">' + KF.escapeHtml(config.title) + '</h4>';
+            html += '<div class="filter-chips">';
+            config.options.forEach(function (option) {
+                var active = (KF.filters[group] || []).indexOf(option.value) !== -1;
+                html += '<button type="button" class="filter-chip' + (active ? ' active' : '') + '" data-group="' + KF.escapeHtml(group) + '" data-value="' + KF.escapeHtml(option.value) + '">' + KF.escapeHtml(option.label) + '</button>';
+            });
+            html += '</div></div>';
+        });
+        sectionsEl.innerHTML = html;
     }
 
-    function showSubmenu(group) {
-        if (currentGroup === group && submenuPanel.classList.contains("active")) {
-            submenuPanel.classList.remove("active");
-            currentGroup = null;
-            return;
-        }
-        currentGroup = group;
-        renderSubmenu(group);
+    if (sectionsEl) {
+        sectionsEl.addEventListener("click", function (event) {
+            var chip = event.target.closest(".filter-chip");
+            if (!chip) return;
+            var group = chip.dataset.group;
+            var value = chip.dataset.value;
+            var checked = !chip.classList.contains("active");
+            chip.classList.toggle("active", checked);
+            KF.toggleFilter(group, value, checked);
+        });
     }
 
-    Object.keys(KF.FILTER_GROUPS).forEach(function (group) {
-        var btn = document.getElementById(group + "Btn");
-        if (btn) btn.addEventListener("click", function () { showSubmenu(group); });
-    });
+    function syncPriceInputs() {
+        if (priceMin) priceMin.value = KF.filters.priceMin != null ? KF.filters.priceMin : "";
+        if (priceMax) priceMax.value = KF.filters.priceMax != null ? KF.filters.priceMax : "";
+        if (sliderMin) sliderMin.value = KF.filters.priceMin != null ? KF.filters.priceMin : 0;
+        if (sliderMax) sliderMax.value = KF.filters.priceMax != null ? KF.filters.priceMax : MAXP;
+    }
 
-    submenuOptions.addEventListener("change", function (event) {
-        var checkbox = event.target;
-        if (checkbox.type !== "checkbox" || !currentGroup) return;
-        KF.toggleFilter(currentGroup, checkbox.value, checkbox.checked);
+    function setPrice(min, max) {
+        KF.setPriceRange(min === "" ? null : min, max === "" ? null : max);
+        syncPriceInputs();
+    }
+
+    if (priceMin) priceMin.addEventListener("change", function () { setPrice(priceMin.value, priceMax.value); });
+    if (priceMax) priceMax.addEventListener("change", function () { setPrice(priceMin.value, priceMax.value); });
+    if (sliderMin) sliderMin.addEventListener("input", function () {
+        var v = Number(sliderMin.value);
+        if (KF.filters.priceMax != null && v > KF.filters.priceMax) v = KF.filters.priceMax;
+        sliderMin.value = v;
+        setPrice(String(v), priceMax.value);
+    });
+    if (sliderMax) sliderMax.addEventListener("input", function () {
+        var v = Number(sliderMax.value);
+        if (KF.filters.priceMin != null && v < KF.filters.priceMin) v = KF.filters.priceMin;
+        sliderMax.value = v;
+        setPrice(priceMin.value, String(v));
     });
 
     if (clearBtn) clearBtn.addEventListener("click", function () {
         KF.clearFilters();
-        if (currentGroup) renderSubmenu(currentGroup);
+        renderSections();
+        syncPriceInputs();
     });
 
-    document.addEventListener("kf:filterchange", KF.updateFilterCount);
-    KF.updateFilterCount();
+    document.addEventListener("kf:filterchange", function () {
+        if (typeof KF.updateFilterCount === "function") KF.updateFilterCount();
+    });
+
+    renderSections();
+    syncPriceInputs();
+    if (typeof KF.updateFilterCount === "function") KF.updateFilterCount();
 }
 initFilter();
 

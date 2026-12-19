@@ -68,12 +68,22 @@
             '<a href="' + prefix + 'lg-su.html" class="btn btn-signup">Đăng ký</a>';
     }
 
-    load("site-navbar", "navbar.html?v=3", function () {
+    load("site-navbar", "navbar.html?v=4", function () {
         highlightActivePage();
         renderAuthArea();
         if (typeof initDarkMode === "function") initDarkMode();
     });
-    load("site-filter", "filter.html?v=2", function () {
+    load("site-filter", "filter.html?v=10", function () {
+        // Đặt bộ lọc bên trái danh sách sản phẩm (khối dính khi cuộn)
+        var filterEl = document.getElementById("site-filter");
+        var grid = document.querySelector("#featuredProducts, #searchGrid, #catalogGrid, #wishlistGrid");
+        if (filterEl && grid) {
+            var wrapper = document.createElement("div");
+            wrapper.className = "kf-product-layout";
+            grid.parentNode.insertBefore(wrapper, grid);
+            wrapper.appendChild(filterEl);
+            wrapper.appendChild(grid);
+        }
         if (typeof initFilter === "function") initFilter();
     });
     load("site-footer", "footer.html?v=3", function () {

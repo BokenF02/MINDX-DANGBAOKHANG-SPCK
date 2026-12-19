@@ -9,8 +9,13 @@ async function loadFeaturedProducts() {
     try {
         const products = await KF.loadProducts();
 
-        // Render toàn bộ danh sách sản phẩm bằng map() (nhiệm vụ 10.4)
-        container.innerHTML = products.map(function (product) {
+        // Hiển thị sản phẩm nổi bật + thêm 1 hàng 3 sản phẩm tiếp theo
+        const featured = products.filter(function (product) { return product.featured; });
+        const base = featured.length ? featured : products.slice(0, 4);
+        const extra = products.filter(function (product) { return base.indexOf(product) === -1; }).slice(0, 3);
+        const list = base.concat(extra);
+
+        container.innerHTML = list.map(function (product) {
             return KF.createProductCard(product);
         }).join("");
         if (typeof initHearts === "function") initHearts();

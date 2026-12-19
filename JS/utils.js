@@ -24,7 +24,7 @@ window.KF = (function () {
     }
 
     function write(key, value) {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(key, JSON.stringify(value)); 
     }
 
     // ---------- Định dạng & an toàn ----------
@@ -256,31 +256,27 @@ window.KF = (function () {
 
     // ---------- Bộ lọc ----------
     const FILTER_GROUPS = {
+        kind: {
+            title: "Loại sản phẩm",
+            options: [
+                { value: "Giày", label: "Giày" },
+                { value: "Áo", label: "Áo" },
+                { value: "Phụ kiện", label: "Phụ kiện" }
+            ]
+        },
         brand: {
             title: "Thương hiệu",
             options: [
-                { value: "Nike", label: "Nike" },
-                { value: "Adidas", label: "Adidas" },
-                { value: "Puma", label: "Puma" },
-                { value: "Mizuno", label: "Mizuno" }
-            ]
-        },
-        price: {
-            title: "Giá",
-            options: [
-                { value: "duoi-1", label: "Dưới 1 triệu" },
-                { value: "1-2", label: "1 - 2 triệu" },
-                { value: "2-3", label: "2 - 3 triệu" },
-                { value: "tren-3", label: "Trên 3 triệu" }
-            ]
-        },
-        size: {
-            title: "Size",
-            options: [
-                { value: "39", label: "Size 39" },
-                { value: "40", label: "Size 40" },
-                { value: "41", label: "Size 41" },
-                { value: "42", label: "Size 42" }
+                { value: "KHANG FOOTBALL", label: "Khang Football" },
+                { value: "NIKE", label: "Nike" },
+                { value: "ADIDAS", label: "Adidas" },
+                { value: "PUMA", label: "Puma" },
+                { value: "MIZUNO", label: "Mizuno" },
+                { value: "JOMA", label: "Joma" },
+                { value: "NMS", label: "NMS" },
+                { value: "X MUNICH", label: "X Munich" },
+                { value: "KAMITO", label: "Kamito" },
+                { value: "NEYMASPORT", label: "Neymasport" }
             ]
         },
         field: {
@@ -288,8 +284,8 @@ window.KF = (function () {
             options: [
                 { value: "Sân tự nhiên", label: "Sân tự nhiên" },
                 { value: "Sân nhân tạo", label: "Sân nhân tạo" },
-                { value: "Sân trong nhà", label: "Sân trong nhà" },
-                { value: "Futsal", label: "Futsal" }
+                { value: "Futsal", label: "Futsal" },
+                { value: "Sân trong nhà", label: "Sân trong nhà" }
             ]
         },
         position: {
@@ -309,25 +305,49 @@ window.KF = (function () {
                 { value: "Sức mạnh", label: "Sức mạnh" },
                 { value: "Kỹ thuật", label: "Kỹ thuật" }
             ]
+        },
+        size: {
+            title: "Size",
+            options: [
+                { value: "39", label: "Size 39" },
+                { value: "40", label: "Size 40" },
+                { value: "41", label: "Size 41" },
+                { value: "42", label: "Size 42" },
+                { value: "S", label: "Size S" },
+                { value: "M", label: "Size M" },
+                { value: "L", label: "Size L" },
+                { value: "XL", label: "Size XL" }
+            ]
+        },
+        label: {
+            title: "Nhãn",
+            options: [
+                { value: "HOT", label: "HOT" },
+                { value: "NEW", label: "NEW" }
+            ]
         }
     };
 
-    const filters = { brand: [], price: [], size: [], field: [], position: [], style: [] };
+    const filters = { kind: [], brand: [], price: [], size: [], field: [], position: [], style: [], label: [], priceMin: null, priceMax: null };
     let lastResults = null;
 
-    function priceRange(price) {
-        if (price < 1000000) return "duoi-1";
-        if (price < 2000000) return "1-2";
-        if (price < 3000000) return "2-3";
-        return "tren-3";
+    function productKind(product) {
+        const name = normalize(product && product.name);
+        const first = name.split(/\s+/)[0] || "";
+        if (first === "giay" || first === "giày") return "Giày";
+        if (first === "ao" || first === "áo" || first === "ao") return "Áo";
+        // fallback theo từ khóa
+        if (name.indexOf("giay") === 0) return "Giày";
+        if (name.indexOf("ao ") === 0) return "Áo";
+        return "Phụ kiện";
     }
 
     function matchesFilters(product) {
+        if (filters.kind.length && filters.kind.indexOf(productKind(product)) === -1) return false;
+
         if (filters.brand.length && !filters.brand.some(function (value) {
             return normalize(value) === normalize(product.brand);
         })) return false;
-
-        if (filters.price.length && filters.price.indexOf(priceRange(Number(product.price) || 0)) === -1) return false;
 
         if (filters.size.length) {
             const sizes = product.sizes || [];
@@ -337,6 +357,11 @@ window.KF = (function () {
         if (filters.field.length && filters.field.indexOf(product.field) === -1) return false;
         if (filters.position.length && filters.position.indexOf(product.position) === -1) return false;
         if (filters.style.length && filters.style.indexOf(product.style) === -1) return false;
+        if (filters.label.length && filters.label.indexOf(product.label) === -1) return false;
+
+        const price = Number(product.price) || 0;
+        if (filters.priceMin != null && price < Number(filters.priceMin)) return false;
+        if (filters.priceMax != null && price > Number(filters.priceMax)) return false;
 
         return true;
     }
@@ -352,13 +377,26 @@ window.KF = (function () {
         document.dispatchEvent(new CustomEvent("kf:filterchange"));
     }
 
+    function setPriceRange(min, max) {
+        filters.priceMin = (min === null || min === undefined || min === "") ? null : Number(min);
+        filters.priceMax = (max === null || max === undefined || max === "") ? null : Number(max);
+        document.dispatchEvent(new CustomEvent("kf:filterchange"));
+    }
+
     function clearFilters() {
-        Object.keys(filters).forEach(function (group) { filters[group] = []; });
+        Object.keys(filters).forEach(function (group) {
+            if (Array.isArray(filters[group])) filters[group] = [];
+            else filters[group] = null;
+        });
         document.dispatchEvent(new CustomEvent("kf:filterchange"));
     }
 
     function hasActiveFilters() {
-        return Object.keys(filters).some(function (group) { return filters[group].length > 0; });
+        return Object.keys(filters).some(function (group) {
+            var v = filters[group];
+            if (Array.isArray(v)) return v.length > 0;
+            return v != null;
+        });
     }
 
     function updateFilterCount() {
@@ -409,6 +447,8 @@ window.KF = (function () {
         filters: filters,
         matchesFilters: matchesFilters,
         toggleFilter: toggleFilter,
+        setPriceRange: setPriceRange,
+        productKind: productKind,
         clearFilters: clearFilters,
         hasActiveFilters: hasActiveFilters,
         updateFilterCount: updateFilterCount,

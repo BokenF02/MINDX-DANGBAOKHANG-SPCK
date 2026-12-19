@@ -8,16 +8,25 @@ button, input { font-family: "Be Vietnam Pro", sans-serif; }
 /* 2. MÀU CHỦ ĐẠO */
 :root { --green-main: #84AE92; --green-dark: #5A827E; --green-light: #95D5B2; --green-soft: #B9D4AA; --cream: #FAFFCA; --text-main: #1d2521; --text-gray: #737d78; --border: #dfe7e2; --light-bg: #f5f8f6; --white: #ffffff; --shadow: 0 10px 30px rgba(27, 53, 42, 0.10); }
 /* 3. PRODUCT FILTER */
-.filter-container { position: fixed; top: 20px; left: 20px; z-index: 9999; }
-/* Nút ba gạch */
-.filter-toggle { width: 45px; height: 45px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background-color: #ffffff; border: 2px solid var(--green-main); border-radius: 10px; cursor: pointer; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); transition: background-color 0.3s ease, transform 0.3s ease; }
-.filter-toggle:hover { background-color: var(--green-main); transform: scale(1.06); }
-.filter-toggle span { width: 22px; height: 3px; background-color: #333333; border-radius: 20px; transition: background-color 0.3s ease; }
-.filter-toggle:hover span { background-color: #ffffff; }
-/* Panel chính */
-.filter-panel { position: absolute; top: 0; left: 60px; width: 350px; height: 525px; padding: 25px; background-color: #ffffff; border-radius: 15px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.16); opacity: 0; visibility: hidden; transform: translateX(-15px); transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease; }
-.filter-panel.active { opacity: 1; visibility: visible; transform: translateX(0); }
-.filter-container:hover .filter-panel { opacity: 1; visibility: visible; transform: translateX(0); }
+/* Bảng lọc (dính màn hình, bên trái danh sách sản phẩm) */
+.kf-product-layout { display: flex; gap: 20px; align-items: flex-start; flex-wrap: nowrap; }
+#site-filter { position: sticky; top: 20px; flex: 0 0 260px; width: 260px !important; max-width: 260px !important; align-self: flex-start; }
+.kf-product-layout .row { flex: 1 1 auto; min-width: 0; width: auto; margin-left: 0; }
+.filter-container { display: block; width: 260px !important; max-width: 260px !important; margin: 0; }
+.filter-card { width: 100%; padding: 12px 12px; background-color: #ffffff; border: 1px solid #e2e9e5; border-radius: 10px; box-shadow: 0 6px 18px rgba(27, 53, 42, 0.08); font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-height: calc(100vh - 40px); overflow-y: auto; }
+body { overflow-x: hidden; }
+@media (max-width: 767px) {
+  .kf-product-layout { flex-wrap: wrap; }
+  #site-filter { position: static; top: auto; flex: 0 0 100%; width: 100% !important; max-width: 100% !important; }
+  .filter-container { width: 100% !important; max-width: 100% !important; }
+}
+.price-inputs { display: flex; align-items: center; gap: 6px; }
+.price-inputs input { flex: 1 1 0; min-width: 0; height: 32px; padding: 4px 6px; border: 1px solid #dfe7e2; border-radius: 8px; font-size: 12px; }
+.filter-card .filter-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+.filter-card .filter-title { margin: 0; text-align: left; font-size: 18px; font-weight: 800; color: #1d2521; }
+.filter-card .filter-title i { margin-right: 8px; color: var(--green-dark); }
+.filter-card .filter-clear { width: auto; margin: 0; padding: 6px 12px; border: 1px solid var(--green-main); border-radius: 8px; color: var(--green-dark); background: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.filter-card .filter-clear:hover { background: var(--green-main); color: #ffffff; }
 /* Tiêu đề */
 .filter-title { margin: 0 0 25px; text-align: center; color: #1d2521; font-size: 23px; font-weight: 800; }
 /* Danh sách */
@@ -34,22 +43,22 @@ button, input { font-family: "Be Vietnam Pro", sans-serif; }
 .filter-option span { color: #1d2521; font-size: 15px; }
 /* 5. NAVBAR */
 .container-fluid { padding-left: 0; padding-right: 0; }
-.navbar { position: relative; min-height: 138px; padding: 12px 35px; display: flex; align-items: center; background-color: #ffffff !important; border-bottom: 1px solid #edf1ee; z-index: 1000; }
+.navbar { position: relative; min-height: 210px; padding: 12px 35px; display: flex; align-items: center; background-color: #ffffff !important; border-bottom: 1px solid #edf1ee; z-index: 1000; }
 /* LOGO */
 .logo { position: absolute; left: 70px; top: 50%; transform: translateY(-50%); z-index: 10; }
 .logo img { display: block; width: 162px; height: auto; }
 /* KHU VỰC GIỮA */
-.navbar > .col-md-6 { width: 650px; margin: 0 auto; }
+.navbar > .col-md-6 { width: 880px; margin: 0 auto; }
 /* COLLAPSE */
 .navbar-collapse { display: flex !important; flex-direction: column; align-items: center; width: 100%; }
 /* SEARCH */
-.navbar form { width: 480px !important; margin: 0 auto 12px; display: flex; justify-content: center; }
+.navbar form { width: 480px !important; margin: 0 auto 8px; display: flex; justify-content: center; }
 .navbar form .form-control { width: 100%; height: 45px; padding: 9px 18px; border: 1px solid #dce5df; border-radius: 22px; color: #333333; background-color: #f8faf9; font-size: 15px; outline: none; box-shadow: none; transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease; }
 .navbar form .form-control:focus { border-color: var(--green-main); background-color: #ffffff; box-shadow: 0 0 0 3px rgba(132, 174, 146, 0.15); }
 .navbar form .form-control::placeholder { color: #9aa59f; }
 /* MENU */
 .menu-wrapper { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.navbar-nav { display: flex; align-items: center; justify-content: center; gap: 35px; width: auto; margin: 0; padding: 0; list-style: none; }
+.navbar-nav { display: flex; align-items: center; justify-content: center; gap: 18px; width: auto; margin: 0; padding: 0; list-style: none; }
 .navbar-nav .nav-link { padding: 5px 0; color: #333333; font-family: "Be Vietnam Pro", sans-serif; font-size: 18px; font-weight: 600; white-space: nowrap; transition: color 0.3s ease; }
 .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active { color: var(--green-dark); }
 /* HÀNG THỨ HAI */
@@ -59,7 +68,7 @@ button, input { font-family: "Be Vietnam Pro", sans-serif; }
 .dropdown-item { padding: 10px 14px; border-radius: 6px; color: #333333; font-size: 15px; transition: background-color 0.2s ease, color 0.2s ease; }
 .dropdown-item:hover { color: var(--green-dark); background-color: #f1f6f3; }
 /* KHU VỰC BÊN PHẢI */
-.navbar > .d-flex.ms-auto { position: absolute; right: 35px; top: 50%; transform: translateY(-50%); align-items: center; gap: 10px !important; }
+.navbar > .d-flex.ms-auto { position: absolute; right: 35px; top: 85px; transform: translateY(-50%); align-items: center; gap: 10px !important; }
 /* DARK MODE */
 .dark-mode-btn { display: flex; align-items: center; gap: 6px; height: 42px; padding: 7px 13px; border: 1px solid var(--green-main); border-radius: 8px; color: #333333; background-color: #ffffff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease; }
 .dark-mode-btn:hover { color: #ffffff; background-color: var(--green-main); transform: translateY(-2px); }
@@ -291,9 +300,7 @@ body.dark-mode .newsletter p { color: #c0cbc4; }
 body.dark-mode .newsletter input { color: #ffffff; background-color: #242424; border-color: #444444; }
 body.dark-mode .newsletter input::placeholder { color: #999999; }
 /* Filter */
-body.dark-mode .filter-toggle { background-color: #242424; border-color: var(--green-main); }
-body.dark-mode .filter-toggle span { background-color: #eeeeee; }
-body.dark-mode .filter-panel, body.dark-mode .submenu-panel { color: #eeeeee; background-color: #242424; }
+body.dark-mode .filter-card, body.dark-mode .submenu-panel { color: #eeeeee; background-color: #242424; border-color: #3a3a3a; }
 body.dark-mode .filter-title, body.dark-mode #submenuTitle, body.dark-mode .filter-menu li, body.dark-mode .filter-option, body.dark-mode .filter-option span { color: #eeeeee; }
 body.dark-mode .filter-menu li:hover { background-color: #333333; }
 /* Footer */
@@ -304,7 +311,7 @@ body.dark-mode .kf-footer-payment strong { color: var(--green-soft); }
 /* Cart */
 body.dark-mode .cart-btn { background-color: var(--green-dark); }
 /* 16. SMOOTH TRANSITION */
-.navbar, .navbar form .form-control, .kf-hero, .kf-product-section, .kf-product-card, .kf-brand-section, .kf-brand-card, .find-section, .find-card, .find-card-content, .newsletter, .kf-footer, .filter-panel, .submenu-panel, .dropdown-menu { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+.navbar, .navbar form .form-control, .kf-hero, .kf-product-section, .kf-product-card, .kf-brand-section, .kf-brand-card, .find-section, .find-card, .find-card-content, .newsletter, .kf-footer, .filter-card, .submenu-panel, .dropdown-menu { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
 /* Nút "Xem chi tiết" (do JS render trong products.js) */
 .kf-product-detail-link { display: inline-block; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--green-dark); text-decoration: none; }
 .kf-product-detail-link i { font-size: 10px; transition: transform 0.2s; }
@@ -346,5 +353,31 @@ body.dark-mode .filter-clear:hover { color: #ffffff; background-color: var(--gre
 body.dark-mode .newsletter-msg.error { color: #ff8a80; }
 body.dark-mode .newsletter-msg.success { color: #95D5B2; }
 body.dark-mode .search-info, body.dark-mode .search-empty { color: #aaaaaa; }
-.filter-panel { height: auto; min-height: 525px; }
+.filter-card { height: auto; }
 .cart-count[hidden] { display: none; }
+
+/* 18. BỘ LỌC MỚI (bảng đứng, chủ đề bóng đá) */
+.filter-card { max-height: none; overflow: visible; }
+.filter-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+.filter-header .filter-title { margin: 0; text-align: left; font-size: 20px; }
+.filter-header .filter-clear { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
+.filter-section { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #eef3ef; }
+.filter-section:last-of-type { border-bottom: 0; }
+.filter-section-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #1d2521; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chip { padding: 6px 12px; border: 1px solid #dfe7e2; border-radius: 20px; background: #ffffff; color: #1d2521; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.filter-chip:hover { border-color: var(--green-main); color: var(--green-dark); }
+.filter-chip.active { background: var(--green-main); border-color: var(--green-main); color: #ffffff; }
+.price-range { display: flex; flex-direction: column; gap: 8px; }
+.price-inputs { display: flex; align-items: center; gap: 8px; }
+.price-inputs input { flex: 1; height: 34px; padding: 4px 8px; border: 1px solid #dfe7e2; border-radius: 8px; font-size: 13px; }
+.price-inputs span { color: #737d78; }
+.price-slider { width: 100%; accent-color: var(--green-dark); }
+.filter-apply { width: 100%; margin-top: 8px; padding: 10px; border: none; border-radius: 8px; background: var(--green-dark); color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color 0.2s ease; }
+.filter-apply:hover { background: #456c67; }
+body.dark-mode .filter-section { border-color: #333333; }
+body.dark-mode .filter-section-title { color: #eeeeee; }
+body.dark-mode .filter-chip { background: #242424; border-color: #3a3a3a; color: #eeeeee; }
+body.dark-mode .filter-chip:hover { border-color: var(--green-main); color: var(--green-light); }
+body.dark-mode .filter-chip.active { background: var(--green-main); color: #ffffff; }
+body.dark-mode .price-inputs input { background: #242424; border-color: #3a3a3a; color: #eeeeee; }
