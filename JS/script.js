@@ -3,6 +3,7 @@
 // ================================
 
 // ---------- Bộ lọc sản phẩm (form theo TalentMatch, chủ đề bóng đá) ----------
+// initFilter: render toàn bộ bộ lọc (chips + giá) và gắn sự kiện click/input
 function initFilter() {
     var filterCard = document.getElementById("filterCard");
     if (!filterCard || filterCard.dataset.ready) return;
@@ -24,6 +25,7 @@ function initFilter() {
     var sliderMax = document.getElementById("priceSliderMax");
     var MAXP = 7000000;
 
+    // renderSections: tạo HTML chips cho từng nhóm FILTER_GROUPS, đánh dấu active theo filters
     function renderSections() {
         if (!sectionsEl) return;
         var html = "";
@@ -53,6 +55,7 @@ function initFilter() {
         });
     }
 
+    // syncPriceInputs: đồng bộ input Min/Max và 2 slider với filters.priceMin/priceMax
     function syncPriceInputs() {
         if (priceMin) priceMin.value = KF.filters.priceMin != null ? KF.filters.priceMin : "";
         if (priceMax) priceMax.value = KF.filters.priceMax != null ? KF.filters.priceMax : "";
@@ -60,6 +63,7 @@ function initFilter() {
         if (sliderMax) sliderMax.value = KF.filters.priceMax != null ? KF.filters.priceMax : MAXP;
     }
 
+    // setPrice: gọi KF.setPriceRange rồi đồng bộ lại UI
     function setPrice(min, max) {
         KF.setPriceRange(min === "" ? null : min, max === "" ? null : max);
         syncPriceInputs();
@@ -152,6 +156,7 @@ function initHearts() {
 initHearts();
 
 // ---------- Nút "Thêm vào giỏ" trên thẻ sản phẩm (mọi trang) ----------
+// addProductToCart: lấy SP theo id rồi thêm vào giỏ (size đầu tiên, qty 1)
 async function addProductToCart(productId) {
     try {
         const product = await KF.getProductById(productId);

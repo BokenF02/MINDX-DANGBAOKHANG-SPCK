@@ -14,6 +14,7 @@ window.KF = (function () {
     };
 
     // ---------- Lưu trữ ----------
+    // read: đọc 1 giá trị từ localStorage; nếu lỗi hoặc null thì trả fallback
     function read(key, fallback) {
         try {
             const value = JSON.parse(localStorage.getItem(key));
@@ -23,6 +24,7 @@ window.KF = (function () {
         }
     }
 
+    // write: ghi giá trị vào localStorage (chuyển sang chuỗi JSON)
     function write(key, value) {
         localStorage.setItem(key, JSON.stringify(value)); 
     }
@@ -41,7 +43,7 @@ window.KF = (function () {
             .replace(/'/g, "&#39;");
     }
 
-    // Bỏ dấu tiếng Việt để tìm kiếm không cần gõ dấu
+    // normalize: bỏ dấu tiếng Việt + chữ hoa -> chữ thường; dùng để so sánh tên/sân/thương hiệu không phân biệt dấu
     function normalize(text) {
         return String(text || "")
             .normalize("NFD")
@@ -93,13 +95,13 @@ window.KF = (function () {
         localStorage.removeItem(KEYS.user);
     }
 
-    // Chỉ chấp nhận đường dẫn nội bộ như "cart.html" hoặc "product-detail.html?id=5"
+    // getRedirect: đọc ?redirect=... trên URL, chỉ chấp nhận file .html nội bộ để tránh open redirect
     function getRedirect(defaultUrl) {
         const target = new URLSearchParams(location.search).get("redirect") || "";
         return /^[A-Za-z0-9_-]+\.html(\?[^#]*)?$/.test(target) ? target : defaultUrl;
     }
 
-    // Trả về true nếu đã đăng nhập; nếu chưa thì báo lỗi và chuyển sang trang đăng nhập
+    // requireAuth: guard đăng nhập; chưa login thì toast + chuyển lg-su.html sau 1.2s
     function requireAuth(message, redirect) {
         if (getCurrentUser()) return true;
 
@@ -185,13 +187,14 @@ window.KF = (function () {
     const PRODUCTS_URL = "./data/products.json";
     let productsPromise = null;
 
-    // fetch() kết hợp async/await (nhiệm vụ 10.3 & 11.2)
+    // fetchProducts: tải products.json bằng fetch + async/await; lỗi HTTP ném Error
     async function fetchProducts() {
         const response = await fetch(PRODUCTS_URL);
         if (!response.ok) throw new Error("HTTP " + response.status);
         return await response.json();
     }
 
+    // loadProducts: cache promise để chỉ fetch 1 lần; nếu lỗi reset promise để thử lại
     function loadProducts() {
         if (!productsPromise) {
             productsPromise = fetchProducts().catch(function (error) {
@@ -331,6 +334,7 @@ window.KF = (function () {
     const filters = { kind: [], brand: [], price: [], size: [], field: [], position: [], style: [], label: [], priceMin: null, priceMax: null };
     let lastResults = null;
 
+    // productKind: đoán loại (Giày/Áo/Phụ kiện) từ chữ đầu tên sản phẩm
     function productKind(product) {
         const name = normalize(product && product.name);
         const first = name.split(/\s+/)[0] || "";
@@ -342,6 +346,7 @@ window.KF = (function () {
         return "Phụ kiện";
     }
 
+    // matchesFilters: trả true nếu sản phẩm khớp mọi tiêu chí đang chọn (kind, brand, size, sân, vị trí, phong cách, nhãn, giá)
     function matchesFilters(product) {
         if (filters.kind.length && filters.kind.indexOf(productKind(product)) === -1) return false;
 

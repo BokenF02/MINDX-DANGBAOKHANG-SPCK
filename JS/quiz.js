@@ -31,10 +31,12 @@ let score = 0;
 let wrong = 0;
 let totalTime = 0;
 
+// shuffle: xáo trộn mảng bằng sort ngẫu nhiên
 function shuffle(array) {
     array.sort(function () { return Math.random() - 0.5; });
 }
 
+// shuffleAnswers: xáo trộn đáp án và cập nhật index đáp án đúng
 function shuffleAnswers(question) {
     const correctAnswer = question.answers[question.correct];
     shuffle(question.answers);
@@ -92,6 +94,7 @@ function startTimer() {
 }
 
 // Hiện đáp án đúng/sai và nút "Tiếp theo"
+// revealAnswer: đánh dấu đúng/sai, disable các nút, hiện nút Tiếp theo
 function revealAnswer(isCorrect) {
     answered = true;
     clearInterval(timer);

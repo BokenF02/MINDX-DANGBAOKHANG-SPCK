@@ -1,9 +1,11 @@
 // Nạp navbar, filter, footer dùng chung từ thư mục components/
 (function () {
+    // depth: đếm số thư mục con để biết phải thêm ../ vào đường dẫn fetch
     // Trang ở thư mục con (vd: news/) cần tiền tố "../"
     var depth = window.location.pathname.split("/").length - 2;
     var prefix = depth > 0 ? "../".repeat(depth) : "";
 
+    // load: fetch file HTML từ components/ rồi chèn vào thẻ #id; gọi callback khi xong
     function load(id, file, callback) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -21,6 +23,7 @@
             });
     }
 
+    // currentPage: lấy tên file hiện tại (vd: index.html) để highlight menu và redirect
     function currentPage() {
         var parts = window.location.pathname.split("/");
         return parts[parts.length - 1] || "index.html";
